@@ -1,0 +1,1 @@
+"""FastAPI personal finance tracker."""

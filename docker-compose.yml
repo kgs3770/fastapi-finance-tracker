@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-me-in-production}
+      - DATABASE_URL=sqlite:///./finance.db
+    volumes:
+      - finance-data:/app
+    restart: unless-stopped
+
+volumes:
+  finance-data:

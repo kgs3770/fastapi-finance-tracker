@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+finance.db
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.DS_Store
