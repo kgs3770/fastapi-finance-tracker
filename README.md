@@ -117,6 +117,10 @@ docker compose up --build
 - **거래 추가** — 모달에서 수입/지출, 금액, 날짜, 카테고리(즉석 새 카테고리 생성), 내용 입력
 - 다크/라이트 테마 전환, 반응형 레이아웃
 
+![fastapi-finance-tracker 개인 자산·가계부 웹 대시보드](docs/fastapi_finance_tracker_dashboard.png)
+
+*개인 자산·가계부 웹 대시보드 — 월간 KPI, 카테고리별 지출 도넛 차트, 거래 내역*
+
 ## API 사용 예시
 
 회원가입과 로그인:
