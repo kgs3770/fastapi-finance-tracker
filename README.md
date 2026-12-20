@@ -15,8 +15,9 @@
 - **월별 요약** — 총수입, 총지출, 잔액, 거래 건수, 카테고리별 내역
 - **검증** — Pydantic v2 스키마: 양수 금액, `income|expense`만 허용,
   이메일 형식, 최소 비밀번호 길이
-- **테스트** — 인증, CRUD, 소유권, 필터, 요약을 다루는 pytest 테스트 17개,
+- **테스트** — 인증, CRUD, 소유권, 필터, 요약, 웹 대시보드를 다루는 pytest 테스트 20개,
   격리된 인메모리 SQLite 데이터베이스 사용
+- **웹 대시보드** — `/`에서 월간 가계부 UI 제공 (순수 HTML/CSS/SVG/JS, 외부 CDN 없음)
 - **Docker** — 운영용 이미지와 `docker-compose`로 한 번에 실행
 
 ## 아키텍처
@@ -51,6 +52,8 @@ fastapi-finance-tracker/
 │   ├── schemas.py         # Pydantic 요청/응답 모델
 │   ├── security.py        # bcrypt 해싱, JWT 생성/해독
 │   ├── auth.py            # get_current_user 의존성
+│   ├── templates/
+│   │   └── dashboard.html # `/` 웹 대시보드 (단일 파일, 외부 CDN 없음)
 │   └── routers/
 │       ├── auth.py        # POST /auth/register, POST /auth/login
 │       ├── categories.py  # 카테고리 CRUD
@@ -60,7 +63,8 @@ fastapi-finance-tracker/
 │   ├── conftest.py        # 인메모리 DB, TestClient, 인증 픽스처
 │   ├── test_auth.py
 │   ├── test_transactions.py
-│   └── test_summary.py
+│   ├── test_summary.py
+│   └── test_ui.py         # 대시보드 HTML·기존 API 공존 테스트
 ├── Dockerfile
 ├── docker-compose.yml
 └── requirements.txt
@@ -82,6 +86,21 @@ uvicorn app.main:app --reload
 ```
 
 대화형 문서는 <http://localhost:8000/docs> 에서 확인할 수 있습니다.
+웹 대시보드는 <http://localhost:8000/> 에서 바로 사용할 수 있습니다.
+
+## 웹 대시보드 (`/`)
+
+`GET /`은 기존 JSON API 위에서 동작하는 개인 자산·가계부 웹 대시보드를 반환합니다.
+외부 CDN 없이 순수 HTML/CSS/SVG/JS로 작성되어 오프라인에서도 100% 렌더링되며,
+기존 API 경로·스키마는 변경하지 않습니다.
+
+- **인증** — 로그인/회원가입 모달, JWT 액세스 토큰을 `localStorage`에 보관해 새로고침 후에도 로그인 유지
+- **데모 빠른 체험** — `demo@example.com` / `demo1234` 계정으로 즉시 로그인 (없으면 자동 생성)
+- **상단 KPI** — 선택 연월의 총수입, 총지출, 순저축(잔액)·저축률, 거래 건수
+- **카테고리별 지출 분석** — 순수 SVG 도넛 차트 + 비율 막대·금액·비율 범례
+- **거래 내역** — 수입/지출 색상 구분, 카테고리 태그, 종류·카테고리 필터, 월 선택기(연/월 · 이전/다음)
+- **거래 추가** — 모달에서 수입/지출, 금액, 날짜, 카테고리(즉석 새 카테고리 생성), 내용 입력
+- 다크/라이트 테마 전환, 반응형 레이아웃
 
 ### Docker 실행
 
@@ -153,6 +172,7 @@ curl "http://localhost:8000/summary/monthly?year=2026&month=1" \
 
 | 메서드 | 엔드포인트 | 인증 | 설명 |
 | --- | --- | --- | --- |
+| `GET` | `/` | — | 웹 대시보드 (HTML) |
 | `GET` | `/health` | — | 상태 확인 |
 | `POST` | `/auth/register` | — | 회원가입 |
 | `POST` | `/auth/login` | — | JWT 발급 |
